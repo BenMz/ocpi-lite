@@ -1,0 +1,9 @@
+**/build
+.gradle
+.kotlin
+.idea
+.git
+docs
+ops
+deploy
+*.md

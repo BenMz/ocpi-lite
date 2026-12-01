@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ocpi-lite
+description: A CPO-side OCPI 2.2.1 backend (credentials, locations, idempotent sessions & CDRs)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

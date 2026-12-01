@@ -1,0 +1,8 @@
+global:
+  scrape_interval: 5s      # short for a live demo; 15-30s is typical in production
+  evaluation_interval: 5s
+scrape_configs:
+  - job_name: ocpi-lite
+    metrics_path: /prometheus
+    static_configs:
+      - targets: ["app:8080"]

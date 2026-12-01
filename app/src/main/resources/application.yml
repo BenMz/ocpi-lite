@@ -1,0 +1,54 @@
+micronaut:
+  application:
+    name: ocpi-lite
+  server:
+    port: ${PORT:8080}
+  metrics:
+    enabled: true
+    export:
+      prometheus:
+        enabled: true
+        descriptions: true
+        step: PT1M
+    binders:
+      web:
+        server:
+          # Publish histogram buckets so Prometheus can compute p95 across pods.
+          histogram: true
+          percentiles: "0.5,0.95,0.99"
+
+endpoints:
+  prometheus:
+    sensitive: false
+  health:
+    enabled: true
+    sensitive: false
+
+datasources:
+  default:
+    url: ${DB_URL:`jdbc:postgresql://localhost:5432/ocpi`}
+    username: ${DB_USER:ocpi}
+    password: ${DB_PASSWORD:ocpi}
+    driver-class-name: org.postgresql.Driver
+    maximum-pool-size: 10
+
+flyway:
+  datasources:
+    default:
+      enabled: true
+      locations: classpath:db/migration
+
+jackson:
+  # OCPI JSON is snake_case; Kotlin properties stay camelCase.
+  property-naming-strategy: SNAKE_CASE
+  serialization-inclusion: non_null
+  serialization:
+    write-dates-as-timestamps: false
+
+ocpi:
+  base-url: ${OCPI_BASE_URL:`http://localhost:8080`}
+  country-code: ${OCPI_COUNTRY_CODE:DK}
+  party-id: ${OCPI_PARTY_ID:OCL}
+  business-name: ocpi-lite
+  admin-token: ${OCPI_ADMIN_TOKEN:dev-admin-token}
+  max-page-size: 100

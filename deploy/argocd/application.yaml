@@ -1,0 +1,22 @@
+# Optional stretch: let Argo CD own the deployment (GitOps). Apply with
+#   kubectl apply -n argocd -f deploy/argocd/application.yaml
+# once Argo CD can read this repo (for a private repo, add it in Argo CD with credentials).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ocpi-lite
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/BenMz/ocpi-lite.git
+    targetRevision: main
+    path: deploy/helm/ocpi-lite
+    helm:
+      valueFiles: [values.yaml]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ocpi
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }   # git is the source of truth; drift is reverted
+    syncOptions: [CreateNamespace=true]

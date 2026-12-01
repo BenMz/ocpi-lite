@@ -1,0 +1,48 @@
+replicaCount: 2
+
+image:
+  repository: ocpi-lite
+  tag: local
+  pullPolicy: IfNotPresent   # kind: images are side-loaded with `kind load`, never pulled
+
+ocpi:
+  # Public URL partners use. Advertised in /versions and Link headers, so it must be the
+  # externally reachable address (ingress / NodePort), never the pod's own host:port.
+  baseUrl: http://ocpi-lite:8080
+  countryCode: DK
+  partyId: OCL
+  adminToken: change-me-in-real-life   # rendered into a Secret
+
+service:
+  type: NodePort
+  port: 8080
+  nodePort: 30080
+
+resources:
+  requests: { cpu: 250m, memory: 384Mi }
+  limits: { memory: 768Mi }
+
+# Bundled single-instance Postgres for local clusters. In production set enabled=false and
+# point externalDatabase at a managed database (RDS / Cloud SQL / CloudNativePG).
+postgres:
+  enabled: true
+  image: postgres:16-alpine
+  database: ocpi
+  username: ocpi
+  password: ocpi
+  storage: 1Gi
+
+externalDatabase:
+  url: ""          # jdbc:postgresql://host:5432/ocpi
+  username: ""
+  existingSecret: ""   # secret with key DB_PASSWORD
+
+simulator:
+  enabled: false   # `make kind-demo` turns this on to run one chaotic replay as a Job
+  image:
+    repository: ocpi-lite-simulator
+    tag: local
+  sessions: 300
+  duplicateRate: "0.3"
+  lostResponseRate: "0.1"
+  concurrency: 8
